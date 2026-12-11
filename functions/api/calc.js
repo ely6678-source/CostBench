@@ -9,19 +9,29 @@ export async function onRequestGet({ request, env }) {
     return jsonResponse({ error: "Missing labor category query (?q=)" }, 400);
   }
 
-  // Uses your optional Cloudflare Secret GSA_API_KEY, falling back to DEMO_KEY for testing
   const apiKey = env.GSA_API_KEY || "DEMO_KEY";
 
-  const params = new URLSearchParams({
-    keyword: q,
-    page_size: "100",
-    api_key: apiKey
-  });
-  if (minExp) params.set("min_experience", minExp);
-  if (maxExp) params.set("max_experience", maxExp);
-  if (edu) params.set("education", edu);
+  // Build CALC+ v3 query string using literal filter syntax and unbiased vendor_name ordering
+  const queryParts = [
+    `keyword=${encodeURIComponent(q)}`,
+    `page=1`,
+    `page_size=300`,
+    `ordering=vendor_name`,
+    `sort=asc`,
+    `filter=price_range:15,500`,
+    `api_key=${encodeURIComponent(apiKey)}`
+  ];
 
-  const endpoint = `https://api.gsa.gov/acquisition/calc/v3/api/ceilingrates/?${params.toString()}`;
+  if (minExp || maxExp) {
+    const lo = Number(minExp) || 0;
+    const hi = Number(maxExp) || 45;
+    queryParts.push(`filter=experience_range:${lo},${hi}`);
+  }
+  if (edu) {
+    queryParts.push(`filter=education_level:${encodeURIComponent(edu)}`);
+  }
+
+  const endpoint = `https://api.gsa.gov/acquisition/calc/v3/api/ceilingrates/?${queryParts.join("&")}`;
 
   try {
     const res = await fetch(endpoint, {
@@ -44,7 +54,6 @@ export async function onRequestGet({ request, env }) {
 
     const data = await res.json();
 
-    // Normalize CALC+ v3 (hits.hits._source) or legacy (results) structures
     const rawItems = data?.hits?.hits
       ? data.hits.hits.map((h) => h._source || h)
       : Array.isArray(data?.results)
