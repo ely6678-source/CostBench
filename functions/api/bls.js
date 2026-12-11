@@ -24,11 +24,16 @@ export async function onRequestGet({ env }) {
   }
 
   try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    let res;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (res.status !== 429) break;
+      await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+    }
 
     if (!res.ok) {
       const text = await res.text();
@@ -47,7 +52,6 @@ export async function onRequestGet({ env }) {
       const s = json.Results.series.find((x) => x.seriesID === id);
       if (!s || !Array.isArray(s.data) || !s.data.length) return null;
 
-      // BLS returns newest observations first
       const latest = s.data[0];
       const latestVal = Number(latest.value);
       let yoyPct = null;
@@ -96,8 +100,8 @@ function jsonResponse(body, status = 200) {
     status,
     headers: {
       "Content-Type": "application/json",
-      // ECI updates quarterly; cache 24 hours so the office shares a single lookup
-      "Cache-Control": "public, max-age=86400"
+      // Cache successful lookups for 24h; never cache errors
+      "Cache-Control": status === 200 ? "public, max-age=86400" : "no-store"
     }
   });
 }
