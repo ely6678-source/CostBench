@@ -283,7 +283,7 @@
         <div id="blsInfo">Loading live BLS Employment Cost Index (ECI)...</div>
         <div style="display:flex; gap:8px;">
           <button class="btn btn-sm" id="btnMatchEci" onclick="matchBlsEci()" disabled>Match Live ECI</button>
-          <button class="btn btn-sm" onclick="fetchBlsEci()">Refresh BLS</button>
+         <button class="btn btn-sm" onclick="fetchBlsEci(true)">Refresh BLS</button>
         </div>
       </div>
     </div>
@@ -507,16 +507,17 @@
   }
 
   /* ---------- BLS LIVE ECI ---------- */
-  async function fetchBlsEci() {
+async function fetchBlsEci(bypassCache = false) {
     const el = document.getElementById("blsInfo");
     const btn = document.getElementById("btnMatchEci");
     el.textContent = "Querying live BLS Employment Cost Index (ECI)...";
     btn.disabled = true;
 
     try {
-      const res = await fetch("/api/bls");
+      const url = bypassCache ? `/api/bls?v=2&t=${Date.now()}` : "/api/bls?v=2";
+      const res = await fetch(url, { cache: bypassCache ? "no-store" : "default" });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      if (!res.ok) throw new Error(data.detail || data.error || `HTTP ${res.status}`);
       state.bls = data;
 
       const p = data.primary;
