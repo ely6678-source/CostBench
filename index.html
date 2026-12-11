@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CostBench 1102 — Micro-Level IGCE & Cross-Agency Benchmark</title>
+  <title>CostBench 1102 — Micro-Level IGCE, Benchmarks &amp; Vendor Financial Health</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -34,7 +34,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Command Bar */
     header {
       display: flex;
       align-items: center;
@@ -62,6 +61,7 @@
       border: 1px solid var(--border); border-radius: 6px;
       padding: 8px 13px; font-size: 13px; font-weight: 600;
       cursor: pointer; transition: 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none;
     }
     .btn:hover { border-color: var(--accent); color: #fff; }
     .btn-primary { background: var(--accent); color: #05131f; border-color: var(--accent); }
@@ -72,7 +72,6 @@
 
     main { max-width: 1380px; margin: 0 auto; padding: 20px 24px 60px; }
 
-    /* KPI Strip */
     .kpi-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;
     }
@@ -84,8 +83,7 @@
     .kpi-val { font-family: var(--mono); font-size: 24px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* Tabs */
-    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; }
     .tab {
       background: none; border: none; color: var(--muted);
       padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -96,7 +94,6 @@
     .panel { display: none; }
     .panel.active { display: block; }
 
-    /* Cards & Controls */
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 10px; padding: 16px; margin-bottom: 18px;
@@ -117,7 +114,13 @@
     input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
     input:focus, select:focus { outline: none; border-color: var(--accent); }
 
-    /* Tables */
+    .bls-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+      background: #0d1526; border: 1px solid #1e3150; font-size: 12.5px;
+    }
+    .bls-bar strong { font-family: var(--mono); color: var(--accent); }
+
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
@@ -128,7 +131,6 @@
     td { padding: 10px 8px; border-bottom: 1px solid #1b2436; vertical-align: middle; }
     .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-    /* Percentile Whisker Bar */
     .bench-cell { min-width: 240px; }
     .whisker-wrap { position: relative; height: 22px; margin-top: 4px; }
     .whisker-track {
@@ -148,14 +150,14 @@
     }
     .bench-meta { display: flex; justify-content: space-between; font-size: 11px; font-family: var(--mono); color: var(--muted); }
 
-    /* Badges & Alerts */
     .badge {
-      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
       font-size: 11px; font-weight: 700; font-family: var(--mono);
     }
     .b-green { background: var(--green-dim); color: var(--green); }
     .b-amber { background: var(--amber-dim); color: var(--amber); }
     .b-red { background: var(--red-dim); color: var(--red); }
+    .b-blue { background: var(--accent-dim); color: var(--accent); }
     .b-muted { background: #1e293b; color: var(--muted); }
 
     .alert-list { display: flex; flex-direction: column; gap: 8px; }
@@ -166,21 +168,31 @@
     .alert-item.crit { border-left-color: var(--red); background: var(--red-dim); }
     .alert-item.ok { border-left-color: var(--green); background: var(--green-dim); color: #a7f3d0; }
 
-    /* Narrative Box */
+    .metric-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px;
+    }
+    .metric-box {
+      background: #0c111d; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+    }
+    .metric-box .m-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .metric-box .m-val { font-family: var(--mono); font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .metric-box .m-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .checklist { margin: 0; padding-left: 18px; color: var(--text); font-size: 13px; }
+    .checklist li { margin-bottom: 6px; }
+
     textarea.narrative {
-      width: 100%; min-height: 220px; background: #0c111d; color: var(--text);
+      width: 100%; min-height: 260px; background: #0c111d; color: var(--text);
       border: 1px solid var(--border); border-radius: 8px; padding: 14px;
       font-family: var(--sans); font-size: 13.5px; line-height: 1.6; resize: vertical;
     }
 
-    .status-toast {
-      font-size: 12px; color: var(--accent); font-family: var(--mono);
-    }
+    .status-toast { font-size: 12px; color: var(--accent); font-family: var(--mono); }
     a.ext { color: var(--accent); text-decoration: none; }
     a.ext:hover { text-decoration: underline; }
 
     @media (max-width: 900px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid, .metric-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -191,7 +203,7 @@
     <div class="brand-mark">CB</div>
     <div>
       <h1>CostBench 1102</h1>
-      <span>Micro-Level IGCE &amp; Cross-Agency Price Benchmark</span>
+      <span>Micro-Level IGCE, Cross-Agency Benchmarks &amp; Vendor Financial Health</span>
     </div>
   </div>
   <div class="header-actions">
@@ -222,22 +234,23 @@
     <div class="kpi">
       <div class="kpi-label">Sanity Check Flags</div>
       <div class="kpi-val" id="kpiFlags">0</div>
-      <div class="kpi-sub" id="kpiFlagSub">Automated mix &amp; rate checks</div>
+      <div class="kpi-sub" id="kpiFlagSub">Automated mix, ECI &amp; rate checks</div>
     </div>
   </section>
 
   <!-- Navigation Tabs -->
   <div class="tabs">
     <button class="tab active" onclick="switchTab('igce', this)">1. Labor &amp; CALC+ Benchmark</button>
-    <button class="tab" onclick="switchTab('comps', this)">2. Cross-Agency Award Comps (USAspending)</button>
-    <button class="tab" onclick="switchTab('narrative', this)">3. Audit Narrative &amp; Escalation</button>
+    <button class="tab" onclick="switchTab('comps', this)">2. Cross-Agency Comps (USAspending)</button>
+    <button class="tab" onclick="switchTab('vendor', this)">3. Vendor Financial Health (FAR 9.104)</button>
+    <button class="tab" onclick="switchTab('narrative', this)">4. Audit Narrative &amp; Escalation</button>
   </div>
 
-  <!-- TAB 1: IGCE & GSA CALC+ -->
+  <!-- TAB 1: IGCE, GSA CALC+ & LIVE BLS ECI -->
   <section id="tab-igce" class="panel active">
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Requirement Parameters</div>
+        <div class="card-title">Requirement Parameters &amp; Live BLS ECI Escalation</div>
         <button class="btn btn-sm" onclick="addRow()">+ Add Labor Category</button>
       </div>
       <div class="controls-row">
@@ -262,6 +275,15 @@
         <div class="field">
           <label>Base Year ODCs / Travel ($)</label>
           <input id="odcBase" type="number" step="500" value="15000" style="width: 140px;" oninput="recalc()" />
+        </div>
+      </div>
+
+      <!-- Live BLS ECI Banner -->
+      <div class="bls-bar">
+        <div id="blsInfo">Loading live BLS Employment Cost Index (ECI)...</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" id="btnMatchEci" onclick="matchBlsEci()" disabled>Match Live ECI</button>
+          <button class="btn btn-sm" onclick="fetchBlsEci()">Refresh BLS</button>
         </div>
       </div>
     </div>
@@ -379,7 +401,44 @@
     </div>
   </section>
 
-  <!-- TAB 3: NARRATIVE & ESCALATION -->
+  <!-- TAB 3: VENDOR FINANCIAL HEALTH (FAR 9.104-1) -->
+  <section id="tab-vendor" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Potential Awardee Financial Health &amp; Responsibility Dossier (FAR 9.104-1)</div>
+        <span style="font-size: 12px; color: var(--muted);">Live SEC EDGAR (10-K/10-Q) &bull; IRS Form 990 &bull; USAspending 5-Yr Footprint</span>
+      </div>
+      <div class="controls-row">
+        <div class="field" style="flex: 2; min-width: 220px;">
+          <label>Vendor Name or Stock Ticker</label>
+          <input id="vendorName" type="text" placeholder="e.g., Leidos, SAIC, MITRE, or small business name" />
+        </div>
+        <div class="field" style="min-width: 150px;">
+          <label>UEI (optional)</label>
+          <input id="vendorUei" type="text" placeholder="12-char SAM UEI" style="font-family:var(--mono);" />
+        </div>
+        <div class="field" style="min-width: 170px;">
+          <label>Proposed Award Value ($)</label>
+          <input id="vendorProposed" type="number" step="50000" placeholder="Auto-filled from IGCE" />
+        </div>
+        <button class="btn btn-primary" onclick="runVendorCheck()">Run Financial Check</button>
+      </div>
+      <div style="margin-top:10px; font-size:12px; color:var(--muted);">
+        Quick test examples:
+        <a href="#" class="ext" onclick="quickVendor('Leidos'); return false;">Leidos (Public)</a> &bull;
+        <a href="#" class="ext" onclick="quickVendor('SAIC'); return false;">SAIC (Public)</a> &bull;
+        <a href="#" class="ext" onclick="quickVendor('MITRE'); return false;">MITRE (Nonprofit 990)</a>
+      </div>
+    </div>
+
+    <div id="vendorOutput">
+      <div class="card" style="text-align:center; color:var(--muted); padding:32px;">
+        Enter a potential awardee above and click <strong>Run Financial Check</strong> to pull SEC filings, IRS 990 records, and 5-year federal contract capacity.
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: NARRATIVE & ESCALATION -->
   <section id="tab-narrative" class="panel">
     <div class="card">
       <div class="card-header">
@@ -402,7 +461,7 @@
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Auto-Generated File Narrative (Acquisition Plan / PNM)</div>
+        <div class="card-title">Auto-Generated File Narrative (Acquisition Plan / PNM / FAR 9.104-1)</div>
         <button class="btn btn-primary btn-sm" onclick="copyNarrative()">Copy Narrative</button>
       </div>
       <textarea id="narrativeBox" class="narrative" readonly></textarea>
@@ -417,11 +476,27 @@
       { id: 2, lcat: "Cybersecurity Engineer", tier: "Mid", minExp: 5, hours: 1920, rate: 142, bench: null },
       { id: 3, lcat: "Systems Analyst", tier: "Junior/Mid", minExp: 3, hours: 1920, rate: 108, bench: null }
     ],
+    bls: null,
     usaComps: null,
+    vendorReport: null,
+    lifecycleTotal: 0,
     nextId: 4
   };
 
-  const fmt$ = (n) => "$" + Math.round(n).toLocaleString("en-US");
+  const fmt$ = (n) => (n === null || n === undefined || !Number.isFinite(Number(n)))
+    ? "—"
+    : (Number(n) < 0 ? "-$" : "$") + Math.round(Math.abs(Number(n))).toLocaleString("en-US");
+
+  const fmtCompact$ = (n) => {
+    if (n === null || n === undefined || !Number.isFinite(Number(n))) return "—";
+    const abs = Math.abs(n);
+    const sign = n < 0 ? "-" : "";
+    if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
+    if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
+    if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(1)}K`;
+    return `${sign}$${Math.round(abs)}`;
+  };
+
   const fmtRate = (n) => "$" + Number(n).toFixed(2);
 
   function switchTab(id, btn) {
@@ -431,6 +506,40 @@
     document.getElementById("tab-" + id).classList.add("active");
   }
 
+  /* ---------- BLS LIVE ECI ---------- */
+  async function fetchBlsEci() {
+    const el = document.getElementById("blsInfo");
+    const btn = document.getElementById("btnMatchEci");
+    el.textContent = "Querying live BLS Employment Cost Index (ECI)...";
+    btn.disabled = true;
+
+    try {
+      const res = await fetch("/api/bls");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      state.bls = data;
+
+      const p = data.primary;
+      const c = data.civilian;
+      const yoyStr = p.yoyPct !== null ? `${p.yoyPct.toFixed(1)}%` : "N/A";
+      const civStr = c && c.yoyPct !== null ? ` &nbsp;|&nbsp; All Civilian: <strong>${c.yoyPct.toFixed(1)}%</strong>` : "";
+      el.innerHTML = `Live BLS ECI (${escapeHtml(p.label)}, ${escapeHtml(p.periodName)} ${escapeHtml(p.year)}): <strong>${yoyStr}</strong> 12-mo change${civStr} <span class="badge b-blue" style="margin-left:6px;">API ${escapeHtml(data.mode)}</span>`;
+      if (p.yoyPct !== null) btn.disabled = false;
+      recalc();
+    } catch (err) {
+      el.innerHTML = `<span style="color:var(--amber);">BLS ECI unavailable (${escapeHtml(err.message)}) — using 4.5% default escalation threshold.</span>`;
+    }
+  }
+
+  function matchBlsEci() {
+    if (state.bls?.primary?.yoyPct !== null && state.bls?.primary?.yoyPct !== undefined) {
+      document.getElementById("escRate").value = state.bls.primary.yoyPct.toFixed(1);
+      recalc();
+      toast(`Escalation matched to live BLS ECI (${state.bls.primary.yoyPct.toFixed(1)}%).`);
+    }
+  }
+
+  /* ---------- TAB 1: IGCE & CALC+ ---------- */
   function addRow() {
     state.rows.push({
       id: state.nextId++,
@@ -539,7 +648,7 @@
         row.bench = data;
       }
     } catch (e) {
-      row.bench = { error: "Endpoint unreachable (deploy to Cloudflare Pages)" };
+      row.bench = { error: "Endpoint unreachable" };
       toast("Live fetch requires Cloudflare Pages (/api/calc)");
     }
     renderRows();
@@ -554,6 +663,7 @@
     toast("Benchmark sync complete.");
   }
 
+  /* ---------- TAB 2: USASPENDING COMPS ---------- */
   async function fetchUsaSpending() {
     const keyword = document.getElementById("usaKeyword").value.trim();
     const agency = document.getElementById("usaAgency").value.trim();
@@ -581,7 +691,6 @@
       if (proxyRes.ok) {
         data = await proxyRes.json();
       } else if (proxyRes.status === 403) {
-        // Fallback: USAspending WAF blocked Cloudflare IP — query directly via open CORS
         data = await fetchUsaSpendingDirect({ keyword, agency, psc, naics, yearsBack });
       } else {
         const errData = await proxyRes.json().catch(() => ({}));
@@ -632,9 +741,7 @@
     if (keyword) filters.keywords = [keyword];
     if (psc) filters.psc_codes = psc.split(",").map((s) => s.trim()).filter(Boolean);
     if (naics) filters.naics_codes = naics.split(",").map((s) => s.trim()).filter(Boolean);
-    if (agency) {
-      filters.agencies = [{ type: "awarding", tier: "toptier", name: agency }];
-    }
+    if (agency) filters.agencies = [{ type: "awarding", tier: "toptier", name: agency }];
 
     const res = await fetch("https://api.usaspending.gov/api/v2/search/spending_by_award/", {
       method: "POST",
@@ -681,6 +788,379 @@
     };
   }
 
+  /* ---------- TAB 3: VENDOR FINANCIAL HEALTH (FAR 9.104-1) ---------- */
+  function quickVendor(name) {
+    document.getElementById("vendorName").value = name;
+    runVendorCheck();
+  }
+
+  async function runVendorCheck() {
+    const name = document.getElementById("vendorName").value.trim();
+    const uei = document.getElementById("vendorUei").value.trim().toUpperCase();
+    const proposedInput = Number(document.getElementById("vendorProposed").value);
+    const proposedValue = proposedInput > 0 ? proposedInput : state.lifecycleTotal;
+    const out = document.getElementById("vendorOutput");
+
+    if (!name && !uei) {
+      toast("Enter a vendor name, ticker, or UEI.");
+      return;
+    }
+
+    out.innerHTML = `<div class="card" style="text-align:center; padding:32px; color:var(--accent);">Querying SEC EDGAR, IRS Form 990 (ProPublica), and USAspending.gov...</div>`;
+
+    try {
+      const res = await fetch("/api/vendor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, uei })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+      // Direct CORS fallback if USAspending WAF blocked Cloudflare IP
+      if (data.usaspending && data.usaspending.blocked) {
+        try {
+          data.usaspending = await fetchUsaFootprintDirect(name || uei);
+        } catch (e) {
+          data.usaspending = { blocked: true, error: e.message };
+        }
+      }
+
+      data.proposedValue = proposedValue;
+      state.vendorReport = data;
+      renderVendorReport(data);
+      recalc();
+    } catch (err) {
+      out.innerHTML = `<div class="card" style="color:var(--red); text-align:center; padding:24px;">Error: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function fetchUsaFootprintDirect(queryTerm) {
+    const endDate = new Date().toISOString().slice(0, 10);
+    const startObj = new Date();
+    startObj.setFullYear(startObj.getFullYear() - 5);
+    const startDate = startObj.toISOString().slice(0, 10);
+
+    const res = await fetch("https://api.usaspending.gov/api/v2/search/spending_by_award/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fields: [
+          "Award ID", "Recipient Name", "Award Amount", "Awarding Agency",
+          "Start Date", "End Date", "Description", "generated_internal_id"
+        ],
+        filters: {
+          award_type_codes: ["A", "B", "C", "D"],
+          recipient_search_text: [queryTerm],
+          time_period: [{ start_date: startDate, end_date: endDate }]
+        },
+        limit: 50,
+        page: 1,
+        sort: "Award Amount",
+        order: "desc"
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const raw = await res.json();
+    const awards = (raw.results || []).map((r) => ({
+      awardId: r["Award ID"] || "—",
+      vendor: r["Recipient Name"] || "—",
+      amount: Number(r["Award Amount"]) || 0,
+      agency: r["Awarding Agency"] || "—",
+      startDate: r["Start Date"] || "—",
+      endDate: r["End Date"] || "—",
+      description: r["Description"] || "No description provided.",
+      url: r["generated_internal_id"] ? `https://www.usaspending.gov/award/${r["generated_internal_id"]}` : null
+    }));
+
+    const positive = awards.map((a) => a.amount).filter((n) => n > 0);
+    const agencyCounts = {};
+    awards.forEach((a) => { if (a.agency !== "—") agencyCounts[a.agency] = (agencyCounts[a.agency] || 0) + 1; });
+
+    return {
+      blocked: false,
+      count: awards.length,
+      totalValue: positive.reduce((s, v) => s + v, 0),
+      maxAward: positive.length ? Math.max(...positive) : 0,
+      agencyCount: Object.keys(agencyCounts).length,
+      topAgencies: Object.entries(agencyCounts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, count]) => ({ name, count })),
+      recentAwards: awards.slice(0, 10)
+    };
+  }
+
+  function renderVendorReport(d) {
+    const out = document.getElementById("vendorOutput");
+    const flags = [];
+    const proposed = d.proposedValue || 0;
+
+    // 1. Evaluate Risk Flags
+    if (d.entityType === "public" && d.sec) {
+      const m = d.sec.metrics;
+      if (m.currentRatio !== null && m.currentRatio < 1.0) {
+        flags.push({ crit: true, msg: `Liquidity Warning: Current Ratio is ${m.currentRatio} (< 1.0), meaning short-term liabilities exceed short-term assets.` });
+      }
+      if (m.debtToEquity !== null && m.debtToEquity > 3.0) {
+        flags.push({ crit: false, msg: `High Leverage: Debt-to-Equity ratio is ${m.debtToEquity} (> 3.0 threshold).` });
+      }
+      if (m.revGrowthPct !== null && m.revGrowthPct < -15) {
+        flags.push({ crit: true, msg: `Revenue Contraction: Annual revenue declined ${m.revGrowthPct}% year-over-year.` });
+      }
+      const negOcfYears = (d.sec.annuals || []).filter((a) => a.operatingCashFlow !== null && a.operatingCashFlow < 0).length;
+      if (negOcfYears >= 2) {
+        flags.push({ crit: true, msg: `Cash Flow Risk: Negative operating cash flow in ${negOcfYears} of the last ${d.sec.annuals.length} fiscal years.` });
+      }
+    }
+
+    if (d.entityType === "nonprofit" && d.nonprofit?.filings?.length) {
+      const latest = d.nonprofit.filings[0];
+      if (latest.surplus < 0) {
+        flags.push({ crit: false, msg: `Operating Deficit: Most recent IRS 990 (${latest.taxYear}) shows an operating deficit of ${fmtCompact$(latest.surplus)}.` });
+      }
+      if (latest.netAssets < 0) {
+        flags.push({ crit: true, msg: `Negative Net Assets: IRS 990 (${latest.taxYear}) reports negative net assets (${fmtCompact$(latest.netAssets)}).` });
+      }
+    }
+
+    if (d.usaspending && !d.usaspending.blocked && !d.usaspending.error) {
+      const u = d.usaspending;
+      if (u.count === 0) {
+        flags.push({ crit: false, msg: `No Recent Federal Prime History: No prime contract awards found in USAspending.gov over the last 5 years—verify past performance and financial capacity directly.` });
+      } else if (proposed > 0 && u.maxAward > 0 && proposed > u.maxAward * 2) {
+        flags.push({ crit: true, msg: `Scaling / Capacity Risk: Proposed award (${fmtCompact$(proposed)}) is ${(proposed / u.maxAward).toFixed(1)}x larger than the vendor's largest prime federal award in the last 5 years (${fmtCompact$(u.maxAward)}).` });
+      }
+    }
+
+    if (d.sam?.configured) {
+      if (d.sam.activeExclusions > 0) {
+        flags.push({ crit: true, msg: `SAM.gov EXCLUSION ALERT: ${d.sam.activeExclusions} active exclusion record(s) matched this query.` });
+      }
+      if (d.sam.entity && d.sam.entity.status !== "Active") {
+        flags.push({ crit: true, msg: `SAM.gov Registration Status: "${d.sam.entity.status}" (must be Active prior to award).` });
+      }
+    }
+
+    // 2. Build Entity Header
+    const typeBadge = d.entityType === "public"
+      ? `<span class="badge b-blue">PUBLIC COMPANY (SEC EDGAR)</span>`
+      : d.entityType === "nonprofit"
+      ? `<span class="badge b-green">NONPROFIT / FFRDC (IRS FORM 990)</span>`
+      : `<span class="badge b-amber">PRIVATELY HELD (NO PUBLIC SEC/990 FILINGS)</span>`;
+
+    const displayName = d.sec?.name || d.nonprofit?.name || d.query.name || d.query.uei;
+    const samSearchUrl = `https://sam.gov/search/?index=ei&page=1&sort=-relevance&sfm%5Bstatus%5D%5Bis_active%5D=true&q=${encodeURIComponent(d.query.uei || displayName)}`;
+
+    let samBlock = `<a class="btn btn-sm" href="${samSearchUrl}" target="_blank" rel="noopener">Verify Active Status &amp; Exclusions on SAM.gov &nearr;</a>`;
+    if (d.sam?.configured) {
+      samBlock = d.sam.entity
+        ? `<span class="badge ${d.sam.entity.status === "Active" ? "b-green" : "b-red"}">SAM: ${escapeHtml(d.sam.entity.status)} (Exp: ${escapeHtml(d.sam.entity.expirationDate)})</span> <span class="badge ${d.sam.activeExclusions ? "b-red" : "b-green"}">Exclusions: ${d.sam.activeExclusions}</span>`
+        : `<span class="badge b-amber">SAM.gov: No exact match</span> <a class="btn btn-sm" href="${samSearchUrl}" target="_blank" rel="noopener">Open SAM.gov &nearr;</a>`;
+    }
+
+    let html = `
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-size:18px; font-weight:700;">${escapeHtml(displayName)}</span>
+              ${typeBadge}
+              ${d.sec?.ticker ? `<span class="badge b-muted">Ticker: ${escapeHtml(d.sec.ticker)}</span>` : ""}
+              ${d.nonprofit?.ein ? `<span class="badge b-muted">EIN: ${escapeHtml(d.nonprofit.ein)}</span>` : ""}
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+              Evaluated against Proposed Award Value: <strong style="color:var(--text); font-family:var(--mono);">${fmt$(proposed)}</strong>
+              ${d.sec?.edgarUrl ? ` &nbsp;|&nbsp; <a class="ext" href="${d.sec.edgarUrl}" target="_blank" rel="noopener">Open SEC EDGAR Filings &nearr;</a>` : ""}
+              ${d.nonprofit?.profileUrl ? ` &nbsp;|&nbsp; <a class="ext" href="${d.nonprofit.profileUrl}" target="_blank" rel="noopener">Open ProPublica 990 Profile &nearr;</a>` : ""}
+            </div>
+          </div>
+          <div>${samBlock}</div>
+        </div>
+        <div class="alert-list">
+          ${flags.length
+            ? flags.map((f) => `<div class="alert-item ${f.crit ? "crit" : ""}">${escapeHtml(f.msg)}</div>`).join("")
+            : `<div class="alert-item ok">No automated FAR 9.104-1 financial red flags detected across public filings and federal award history.</div>`}
+        </div>
+      </div>
+    `;
+
+    // 3. Public Company Financials (SEC EDGAR)
+    if (d.entityType === "public" && d.sec) {
+      const m = d.sec.metrics;
+      html += `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">SEC EDGAR Balance Sheet &amp; Liquidity Ratios (As of ${escapeHtml(d.sec.asOfDate)})</div>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="m-lbl">Current Ratio (Liquidity)</div>
+              <div class="m-val" style="color:${m.currentRatio !== null && m.currentRatio < 1 ? "var(--red)" : "var(--green)"};">${m.currentRatio ?? "—"}</div>
+              <div class="m-sub">Target &ge; 1.2 (Current Assets / Liab)</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-lbl">Debt-to-Equity</div>
+              <div class="m-val">${m.debtToEquity ?? "—"}</div>
+              <div class="m-sub">Total Liabilities / Equity</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-lbl">Cash &amp; Equivalents</div>
+              <div class="m-val">${fmtCompact$(m.cash)}</div>
+              <div class="m-sub">Working Capital: ${fmtCompact$(m.workingCapital)}</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-lbl">YoY Revenue Growth</div>
+              <div class="m-val" style="color:${m.revGrowthPct !== null && m.revGrowthPct < 0 ? "var(--amber)" : "var(--green)"};">${m.revGrowthPct !== null ? `${m.revGrowthPct > 0 ? "+" : ""}${m.revGrowthPct}%` : "—"}</div>
+              <div class="m-sub">Net Margin: ${m.netMarginPct !== null ? `${m.netMarginPct}%` : "—"}</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fiscal Year (10-K)</th>
+                  <th class="num">Total Revenue</th>
+                  <th class="num">Net Income</th>
+                  <th class="num">Operating Cash Flow</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${d.sec.annuals.map((a) => `
+                  <tr>
+                    <td><strong>FY ${a.fy}</strong></td>
+                    <td class="num">${fmtCompact$(a.revenue)}</td>
+                    <td class="num" style="color:${a.netIncome < 0 ? "var(--red)" : "inherit"};">${fmtCompact$(a.netIncome)}</td>
+                    <td class="num" style="color:${a.operatingCashFlow < 0 ? "var(--red)" : "inherit"};">${fmtCompact$(a.operatingCashFlow)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 4. Nonprofit Financials (IRS 990)
+    if (d.entityType === "nonprofit" && d.nonprofit) {
+      html += `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">IRS Form 990 Multi-Year Financial Summary</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tax Year</th>
+                  <th class="num">Total Revenue</th>
+                  <th class="num">Total Expenses</th>
+                  <th class="num">Operating Surplus</th>
+                  <th class="num">Net Assets</th>
+                  <th>Filing</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${d.nonprofit.filings.map((f) => `
+                  <tr>
+                    <td><strong>${f.taxYear}</strong></td>
+                    <td class="num">${fmtCompact$(f.revenue)}</td>
+                    <td class="num">${fmtCompact$(f.expenses)}</td>
+                    <td class="num" style="color:${f.surplus < 0 ? "var(--red)" : "var(--green)"};">${fmtCompact$(f.surplus)}</td>
+                    <td class="num">${fmtCompact$(f.netAssets)}</td>
+                    <td>${f.pdfUrl ? `<a class="ext" href="${f.pdfUrl}" target="_blank" rel="noopener">990 PDF &nearr;</a>` : "—"}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 5. Private Entity Action Checklist
+    if (d.entityType === "private") {
+      html += `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Private Entity Verification Checklist (FAR 9.104-1)</div>
+          </div>
+          <p style="margin-top:0; font-size:13px; color:var(--muted);">
+            No public SEC 10-K or IRS Form 990 filings were found for <strong>${escapeHtml(displayName)}</strong>. Because privately held firms do not publish public balance sheets, use the federal footprint below alongside these direct CO verification steps:
+          </p>
+          <ul class="checklist">
+            <li><strong>Financial Statements:</strong> Request the last 2 fiscal years of CPA-reviewed or audited Balance Sheets and Income Statements directly from the offeror.</li>
+            <li><strong>Working Capital / Credit Line:</strong> Request a current bank letter confirming available revolving line of credit sufficient to cover 60–90 days of payroll burn.</li>
+            <li><strong>Commercial Credit Check:</strong> Pull a Dun &amp; Bradstreet (D&amp;B) Supplier Risk / Paydex score if available through agency subscription.</li>
+            <li><strong>Pre-Award Financial Audit:</strong> For high-dollar or cost-reimbursement awards, submit a pre-award financial capability audit request to DCAA (or cognizant audit agency).</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    // 6. USAspending 5-Year Federal Footprint
+    const u = d.usaspending;
+    if (u && !u.blocked && !u.error) {
+      html += `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">5-Year Federal Contract Footprint &amp; Capacity (USAspending.gov)</div>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="m-lbl">5-Yr Prime Awards (Top 50)</div>
+              <div class="m-val">${u.count}</div>
+              <div class="m-sub">Across ${u.agencyCount} federal agency(ies)</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-lbl">Total Tracked Value</div>
+              <div class="m-val">${fmtCompact$(u.totalValue)}</div>
+              <div class="m-sub">Obligated/awarded (5-yr sample)</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-lbl">Largest Single Award</div>
+              <div class="m-val" style="color:${proposed > 0 && u.maxAward > 0 && proposed > u.maxAward * 2 ? "var(--red)" : "var(--accent)"};">${fmtCompact$(u.maxAward)}</div>
+              <div class="m-sub">Capacity benchmark vs. IGCE</div>
+            </div>
+            <div class="metric-box">
+              <div class="m-lbl">Top Customer Agency</div>
+              <div class="m-val" style="font-size:14px; font-family:var(--sans);">${u.topAgencies?.[0] ? escapeHtml(u.topAgencies[0].name) : "—"}</div>
+              <div class="m-sub">${u.topAgencies?.[0] ? `${u.topAgencies[0].count} award(s)` : "No recent prime awards"}</div>
+            </div>
+          </div>
+          ${u.recentAwards?.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Awarding Agency</th>
+                    <th>Award ID</th>
+                    <th class="num">Award Amount</th>
+                    <th>Period</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${u.recentAwards.map((a) => `
+                    <tr>
+                      <td>${escapeHtml(a.agency)}</td>
+                      <td style="font-family:var(--mono); font-size:12px;">
+                        ${a.url ? `<a class="ext" href="${a.url}" target="_blank" rel="noopener">${escapeHtml(a.awardId)}</a>` : escapeHtml(a.awardId)}
+                      </td>
+                      <td class="num">${fmt$(a.amount)}</td>
+                      <td style="white-space:nowrap; font-family:var(--mono); font-size:12px;">${a.startDate} → ${a.endDate}</td>
+                      <td style="color:var(--muted); max-width:340px;">${escapeHtml(a.description.slice(0, 120))}${a.description.length > 120 ? "…" : ""}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    out.innerHTML = html;
+  }
+
+  /* ---------- RECALC & NARRATIVE ---------- */
   function recalc() {
     const esc = (Number(document.getElementById("escRate").value) || 0) / 100;
     const optYears = Number(document.getElementById("optYears").value) || 0;
@@ -707,11 +1187,18 @@
     if (seniorPct > 45) {
       flags.push({ crit: false, msg: `Top-heavy labor mix: Senior/SME roles account for ${seniorPct.toFixed(0)}% of total hours (>45% threshold).` });
     }
+
+    const liveEci = state.bls?.primary?.yoyPct;
+    const escCeiling = (liveEci !== null && liveEci !== undefined) ? (liveEci + 1.0) / 100 : 0.045;
     if (optYears > 0 && esc === 0) {
       flags.push({ crit: true, msg: `Missing option-year escalation: 0% escalation applied across ${optYears} option year(s).` });
-    } else if (esc > 0.045) {
-      flags.push({ crit: false, msg: `High escalation rate: ${(esc * 100).toFixed(1)}% exceeds typical federal BLS ECI norms (2.5%–4.0%).` });
+    } else if (esc > escCeiling) {
+      const refNote = (liveEci !== null && liveEci !== undefined)
+        ? `exceeds live BLS ECI (${liveEci.toFixed(1)}%) by more than 1.0 percentage point`
+        : `exceeds typical federal BLS ECI norms (2.5%–4.0%)`;
+      flags.push({ crit: false, msg: `High escalation rate: ${(esc * 100).toFixed(1)}% ${refNote}.` });
     }
+
     if (baseLabor > 0 && odcBase / baseLabor > 0.15) {
       flags.push({ crit: false, msg: `Elevated ODC ratio: ODCs/Travel represent ${((odcBase / baseLabor) * 100).toFixed(1)}% of base labor.` });
     }
@@ -743,6 +1230,10 @@
     `;
     document.getElementById("escBody").innerHTML = escHtml;
 
+    state.lifecycleTotal = Math.round(lifecycle);
+    const propInput = document.getElementById("vendorProposed");
+    if (propInput && !propInput.value) propInput.placeholder = `IGCE: ${fmt$(lifecycle)}`;
+
     document.getElementById("kpiBase").textContent = fmt$(baseLabor + odcBase);
     document.getElementById("kpiHours").textContent = `${totalHours.toLocaleString()} labor hrs (+ ${fmt$(odcBase)} ODC)`;
     document.getElementById("kpiLifecycle").textContent = fmt$(lifecycle);
@@ -754,7 +1245,7 @@
 
     const sanityBox = document.getElementById("sanityBox");
     if (!flags.length) {
-      sanityBox.innerHTML = `<div class="alert-item ok">No anomalies detected across labor mix, escalation, or benchmarked rates.</div>`;
+      sanityBox.innerHTML = `<div class="alert-item ok">No anomalies detected across labor mix, live BLS ECI escalation, or benchmarked rates.</div>`;
     } else {
       sanityBox.innerHTML = flags.map((f) => `<div class="alert-item ${f.crit ? "crit" : ""}">${escapeHtml(f.msg)}</div>`).join("");
     }
@@ -765,11 +1256,17 @@
   function buildNarrative(baseLabor, odcBase, lifecycle, esc, optYears) {
     const title = document.getElementById("reqTitle").value.trim() || "this requirement";
     const today = new Date().toISOString().slice(0, 10);
+    let blsNote = "";
+    if (state.bls?.primary && state.bls.primary.yoyPct !== null) {
+      const p = state.bls.primary;
+      blsNote = ` (benchmarked against the BLS Employment Cost Index [${p.seriesId}, ${p.periodName} ${p.year}] 12-month change of ${p.yoyPct.toFixed(1)}%)`;
+    }
+
     let lines = [
-      `INDEPENDENT GOVERNMENT COST ESTIMATE (IGCE) & PRICE BENCHMARK SUMMARY`,
+      `INDEPENDENT GOVERNMENT COST ESTIMATE (IGCE), PRICE BENCHMARK & VENDOR FINANCIAL SUMMARY`,
       `Requirement: ${title} | Benchmark Date: ${today}`,
       ``,
-      `The estimated Base Year value is ${fmt$(baseLabor + odcBase)} (${fmt$(baseLabor)} labor plus ${fmt$(odcBase)} ODCs/Travel), with a total ${optYears + 1}-year lifecycle estimate of ${fmt$(lifecycle)} applying an annual escalation factor of ${(esc * 100).toFixed(1)}%.`,
+      `The estimated Base Year value is ${fmt$(baseLabor + odcBase)} (${fmt$(baseLabor)} labor plus ${fmt$(odcBase)} ODCs/Travel), with a total ${optYears + 1}-year lifecycle estimate of ${fmt$(lifecycle)} applying an annual escalation factor of ${(esc * 100).toFixed(1)}%${blsNote}.`,
       ``
     ];
 
@@ -791,6 +1288,26 @@
       const scope = u.query.agency ? u.query.agency : "civilian and defense agencies";
       lines.push(`Cross-Agency Contract Comparables (USAspending.gov):`);
       lines.push(`- A review of ${u.count} comparable federal contract awards over the past ${u.query.yearsBack} years across ${scope}${filterParts ? ` (filter: "${filterParts}")` : ""} yielded award values ranging from ${fmt$(u.stats.min)} to ${fmt$(u.stats.max)}, with a median award value of ${fmt$(u.stats.median)}.`);
+      lines.push(``);
+    }
+
+    if (state.vendorReport) {
+      const v = state.vendorReport;
+      const vName = v.sec?.name || v.nonprofit?.name || v.query.name || v.query.uei;
+      lines.push(`Potential Awardee Financial Health & Responsibility Review (FAR 9.104-1):`);
+      if (v.entityType === "public" && v.sec) {
+        const m = v.sec.metrics;
+        const latestRev = v.sec.annuals?.[0]?.revenue;
+        lines.push(`- ${vName} (${v.sec.ticker}, CIK ${v.sec.cik}) is a publicly traded entity reviewed via SEC EDGAR filings as of ${v.sec.asOfDate}. Key indicators include a Current Ratio of ${m.currentRatio ?? "N/A"}, Debt-to-Equity of ${m.debtToEquity ?? "N/A"}, Cash & Equivalents of ${fmtCompact$(m.cash)}, and most recent annual revenue of ${fmtCompact$(latestRev)}.`);
+      } else if (v.entityType === "nonprofit" && v.nonprofit?.filings?.length) {
+        const f = v.nonprofit.filings[0];
+        lines.push(`- ${vName} (EIN ${v.nonprofit.ein}) is a tax-exempt organization reviewed via IRS Form 990 (Tax Year ${f.taxYear}), reporting total revenue of ${fmtCompact$(f.revenue)}, expenses of ${fmtCompact$(f.expenses)}, and net assets of ${fmtCompact$(f.netAssets)}.`);
+      } else {
+        lines.push(`- ${vName} is a privately held entity with no public SEC EDGAR or IRS Form 990 filings; supplemental financial verification (e.g., reviewed financial statements or bank line-of-credit confirmation) should be requested if required by contract risk.`);
+      }
+      if (v.usaspending && !v.usaspending.blocked && !v.usaspending.error) {
+        lines.push(`- Federal Prime Footprint (USAspending.gov, 5-year sample): ${v.usaspending.count} prime awards across ${v.usaspending.agencyCount} agency(ies) totaling ${fmtCompact$(v.usaspending.totalValue)}, with a largest single award of ${fmtCompact$(v.usaspending.maxAward)} compared against the proposed award value of ${fmtCompact$(v.proposedValue)}.`);
+      }
     }
 
     document.getElementById("narrativeBox").value = lines.join("\n");
@@ -829,6 +1346,7 @@
 
   renderRows();
   recalc();
+  fetchBlsEci();
 </script>
 </body>
 </html>
