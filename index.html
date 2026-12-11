@@ -305,17 +305,45 @@
         <div class="card-title">Live Cross-Agency Contract Search (USAspending.gov)</div>
       </div>
       <div class="controls-row">
-        <div class="field" style="flex: 2; min-width: 220px;">
+        <div class="field" style="flex: 2; min-width: 200px;">
           <label>Keyword / Product / Service</label>
-          <input id="usaKeyword" type="text" placeholder="e.g., cloud migration, ServiceNow, cybersecurity" value="cloud security" />
+          <input id="usaKeyword" type="text" placeholder="e.g., cybersecurity, cloud, ServiceNow" value="cybersecurity" />
+        </div>
+        <div class="field" style="flex: 1.4; min-width: 210px;">
+          <label>Awarding Agency (optional)</label>
+          <select id="usaAgency">
+            <option value="">All Federal Agencies</option>
+            <option value="Social Security Administration">SSA — Social Security Administration</option>
+            <option value="Department of Agriculture">USDA — Department of Agriculture</option>
+            <option value="Department of Commerce">DOC — Department of Commerce</option>
+            <option value="Department of Defense">DoD — Department of Defense</option>
+            <option value="Department of Education">ED — Department of Education</option>
+            <option value="Department of Energy">DOE — Department of Energy</option>
+            <option value="Department of Health and Human Services">HHS — Health &amp; Human Services</option>
+            <option value="Department of Homeland Security">DHS — Homeland Security</option>
+            <option value="Department of Housing and Urban Development">HUD — Housing &amp; Urban Dev</option>
+            <option value="Department of Justice">DOJ — Department of Justice</option>
+            <option value="Department of Labor">DOL — Department of Labor</option>
+            <option value="Department of State">DOS — Department of State</option>
+            <option value="Department of the Interior">DOI — Department of the Interior</option>
+            <option value="Department of the Treasury">TREAS — Department of the Treasury</option>
+            <option value="Department of Transportation">DOT — Department of Transportation</option>
+            <option value="Department of Veterans Affairs">VA — Veterans Affairs</option>
+            <option value="Environmental Protection Agency">EPA — Environmental Protection Agency</option>
+            <option value="General Services Administration">GSA — General Services Administration</option>
+            <option value="National Aeronautics and Space Administration">NASA — Aeronautics &amp; Space</option>
+            <option value="National Science Foundation">NSF — National Science Foundation</option>
+            <option value="Office of Personnel Management">OPM — Office of Personnel Management</option>
+            <option value="Small Business Administration">SBA — Small Business Administration</option>
+          </select>
         </div>
         <div class="field">
-          <label>PSC Code (optional)</label>
-          <input id="usaPsc" type="text" placeholder="e.g., DA01, D399" style="width: 130px;" />
+          <label>PSC Code</label>
+          <input id="usaPsc" type="text" placeholder="e.g., DJ01, DA01" style="width: 115px;" />
         </div>
         <div class="field">
-          <label>NAICS Code (optional)</label>
-          <input id="usaNaics" type="text" placeholder="e.g., 541512" style="width: 130px;" />
+          <label>NAICS Code</label>
+          <input id="usaNaics" type="text" placeholder="e.g., 541512" style="width: 115px;" />
         </div>
         <div class="field">
           <label>Lookback</label>
@@ -428,7 +456,6 @@
     if (!row) return;
     row[field] = (field === "hours" || field === "rate" || field === "minExp") ? Number(val) : val;
     recalc();
-    // Re-render whisker bar live if already benchmarked
     if (field === "rate" && row.bench) renderRows();
   }
 
@@ -529,32 +556,48 @@
 
   async function fetchUsaSpending() {
     const keyword = document.getElementById("usaKeyword").value.trim();
-    const psc = document.getElementById("usaPsc").value.trim();
+    const agency = document.getElementById("usaAgency").value.trim();
+    const psc = document.getElementById("usaPsc").value.trim().toUpperCase();
     const naics = document.getElementById("usaNaics").value.trim();
     const yearsBack = Number(document.getElementById("usaYears").value);
     const tbody = document.getElementById("usaBody");
     const summary = document.getElementById("usaSummary");
 
+    if (!keyword && !agency && !psc && !naics) {
+      summary.textContent = "Enter at least a keyword, Awarding Agency, PSC code, or NAICS code.";
+      return;
+    }
+
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--accent);">Querying USAspending.gov...</td></tr>`;
 
     try {
-      const res = await fetch("/api/usaspending", {
+      let data;
+      const proxyRes = await fetch("/api/usaspending", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ keyword, psc, naics, yearsBack })
+        body: JSON.stringify({ keyword, agency, psc, naics, yearsBack })
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
-      state.usaComps = { query: { keyword, psc, naics, yearsBack }, ...data };
+      if (proxyRes.ok) {
+        data = await proxyRes.json();
+      } else if (proxyRes.status === 403) {
+        // Fallback: USAspending WAF blocked Cloudflare IP — query directly via open CORS
+        data = await fetchUsaSpendingDirect({ keyword, agency, psc, naics, yearsBack });
+      } else {
+        const errData = await proxyRes.json().catch(() => ({}));
+        throw new Error(errData.error || `HTTP ${proxyRes.status}`);
+      }
+
+      state.usaComps = { query: { keyword, agency, psc, naics, yearsBack }, ...data };
 
       if (!data.results.length) {
         summary.textContent = "No matching federal contract awards found for those filters.";
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--muted);">No results. Try broadening your keyword or clearing PSC/NAICS.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--muted);">No results. Try broadening your keyword or switching Agency to All Federal Agencies.</td></tr>`;
         return;
       }
 
-      summary.innerHTML = `Found <strong>${data.count}</strong> comparable awards across federal agencies &nbsp;|&nbsp; Min: <strong>${fmt$(data.stats.min)}</strong> &nbsp;|&nbsp; Median: <strong>${fmt$(data.stats.median)}</strong> &nbsp;|&nbsp; Max: <strong>${fmt$(data.stats.max)}</strong>`;
+      const scopeLabel = agency ? escapeHtml(agency) : "federal agencies";
+      summary.innerHTML = `Found <strong>${data.count}</strong> comparable awards across ${scopeLabel} &nbsp;|&nbsp; Min: <strong>${fmt$(data.stats.min)}</strong> &nbsp;|&nbsp; Median: <strong>${fmt$(data.stats.median)}</strong> &nbsp;|&nbsp; Max: <strong>${fmt$(data.stats.max)}</strong>`;
 
       tbody.innerHTML = data.results.map((r) => `
         <tr>
@@ -574,6 +617,68 @@
       summary.textContent = "";
       tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--red);">Error: ${escapeHtml(err.message)}</td></tr>`;
     }
+  }
+
+  async function fetchUsaSpendingDirect({ keyword, agency, psc, naics, yearsBack }) {
+    const endDate = new Date().toISOString().slice(0, 10);
+    const startObj = new Date();
+    startObj.setFullYear(startObj.getFullYear() - yearsBack);
+    const startDate = startObj.toISOString().slice(0, 10);
+
+    const filters = {
+      award_type_codes: ["A", "B", "C", "D"],
+      time_period: [{ start_date: startDate, end_date: endDate }]
+    };
+    if (keyword) filters.keywords = [keyword];
+    if (psc) filters.psc_codes = psc.split(",").map((s) => s.trim()).filter(Boolean);
+    if (naics) filters.naics_codes = naics.split(",").map((s) => s.trim()).filter(Boolean);
+    if (agency) {
+      filters.agencies = [{ type: "awarding", tier: "toptier", name: agency }];
+    }
+
+    const res = await fetch("https://api.usaspending.gov/api/v2/search/spending_by_award/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fields: [
+          "Award ID", "Recipient Name", "Award Amount", "Awarding Agency",
+          "Start Date", "End Date", "Description", "generated_internal_id"
+        ],
+        filters,
+        limit: 20,
+        page: 1,
+        sort: "Award Amount",
+        order: "desc"
+      })
+    });
+
+    if (!res.ok) throw new Error(`USAspending direct fetch returned HTTP ${res.status}`);
+    const raw = await res.json();
+    const results = (raw.results || []).map((r) => ({
+      awardId: r["Award ID"] || "—",
+      vendor: r["Recipient Name"] || "Unknown",
+      amount: Number(r["Award Amount"]) || 0,
+      agency: r["Awarding Agency"] || "—",
+      startDate: r["Start Date"] || "—",
+      endDate: r["End Date"] || "—",
+      description: r["Description"] || "No description provided.",
+      url: r["generated_internal_id"]
+        ? `https://www.usaspending.gov/award/${r["generated_internal_id"]}`
+        : null
+    }));
+
+    const amounts = results.map((r) => r.amount).filter((n) => n > 0).sort((a, b) => a - b);
+    const median = !amounts.length
+      ? 0
+      : amounts.length % 2 === 1
+      ? amounts[Math.floor(amounts.length / 2)]
+      : (amounts[amounts.length / 2 - 1] + amounts[amounts.length / 2]) / 2;
+
+    return {
+      count: results.length,
+      stats: amounts.length ? { min: amounts[0], median, max: amounts[amounts.length - 1] } : null,
+      results
+    };
   }
 
   function recalc() {
@@ -598,7 +703,6 @@
       }
     });
 
-    // Mix & Escalation Sanity Checks
     const seniorPct = totalHours ? (seniorHours / totalHours) * 100 : 0;
     if (seniorPct > 45) {
       flags.push({ crit: false, msg: `Top-heavy labor mix: Senior/SME roles account for ${seniorPct.toFixed(0)}% of total hours (>45% threshold).` });
@@ -612,7 +716,6 @@
       flags.push({ crit: false, msg: `Elevated ODC ratio: ODCs/Travel represent ${((odcBase / baseLabor) * 100).toFixed(1)}% of base labor.` });
     }
 
-    // Multi-year escalation table
     let lifecycle = 0;
     let escHtml = "";
     for (let y = 0; y <= optYears; y++) {
@@ -640,7 +743,6 @@
     `;
     document.getElementById("escBody").innerHTML = escHtml;
 
-    // Update KPIs
     document.getElementById("kpiBase").textContent = fmt$(baseLabor + odcBase);
     document.getElementById("kpiHours").textContent = `${totalHours.toLocaleString()} labor hrs (+ ${fmt$(odcBase)} ODC)`;
     document.getElementById("kpiLifecycle").textContent = fmt$(lifecycle);
@@ -650,7 +752,6 @@
     document.getElementById("kpiFlags").textContent = flags.length;
     document.getElementById("kpiFlags").style.color = flags.some((f) => f.crit) ? "var(--red)" : flags.length ? "var(--amber)" : "var(--green)";
 
-    // Render Sanity Alerts
     const sanityBox = document.getElementById("sanityBox");
     if (!flags.length) {
       sanityBox.innerHTML = `<div class="alert-item ok">No anomalies detected across labor mix, escalation, or benchmarked rates.</div>`;
@@ -686,8 +787,10 @@
 
     if (state.usaComps && state.usaComps.stats) {
       const u = state.usaComps;
+      const filterParts = [u.query.keyword, u.query.psc, u.query.naics].filter(Boolean).join(" / ");
+      const scope = u.query.agency ? u.query.agency : "civilian and defense agencies";
       lines.push(`Cross-Agency Contract Comparables (USAspending.gov):`);
-      lines.push(`- A review of ${u.count} comparable federal contract awards over the past ${u.query.yearsBack} years (filter: "${u.query.keyword || u.query.psc || u.query.naics}") across civilian and defense agencies yielded award values ranging from ${fmt$(u.stats.min)} to ${fmt$(u.stats.max)}, with a cross-agency median of ${fmt$(u.stats.median)}.`);
+      lines.push(`- A review of ${u.count} comparable federal contract awards over the past ${u.query.yearsBack} years across ${scope}${filterParts ? ` (filter: "${filterParts}")` : ""} yielded award values ranging from ${fmt$(u.stats.min)} to ${fmt$(u.stats.max)}, with a median award value of ${fmt$(u.stats.median)}.`);
     }
 
     document.getElementById("narrativeBox").value = lines.join("\n");

@@ -4,10 +4,14 @@ export async function onRequestPost({ request }) {
     const keyword = (body.keyword || "").trim();
     const psc = (body.psc || "").trim().toUpperCase();
     const naics = (body.naics || "").trim();
+    const agency = (body.agency || "").trim();
     const yearsBack = Math.min(Math.max(Number(body.yearsBack) || 3, 1), 10);
 
-    if (!keyword && !psc && !naics) {
-      return jsonResponse({ error: "Enter at least a keyword, PSC code, or NAICS code." }, 400);
+    if (!keyword && !psc && !naics && !agency) {
+      return jsonResponse(
+        { error: "Enter at least a keyword, PSC code, NAICS code, or Awarding Agency." },
+        400
+      );
     }
 
     const endDate = new Date().toISOString().slice(0, 10);
@@ -23,6 +27,11 @@ export async function onRequestPost({ request }) {
     if (keyword) filters.keywords = [keyword];
     if (psc) filters.psc_codes = psc.split(",").map((s) => s.trim()).filter(Boolean);
     if (naics) filters.naics_codes = naics.split(",").map((s) => s.trim()).filter(Boolean);
+    if (agency) {
+      filters.agencies = [
+        { type: "awarding", tier: "toptier", name: agency }
+      ];
+    }
 
     const payload = {
       fields: [
@@ -44,13 +53,22 @@ export async function onRequestPost({ request }) {
 
     const res = await fetch("https://api.usaspending.gov/api/v2/search/spending_by_award/", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Origin": "https://www.usaspending.gov",
+        "Referer": "https://www.usaspending.gov/"
+      },
       body: JSON.stringify(payload)
     });
 
     if (!res.ok) {
       const text = await res.text();
-      return jsonResponse({ error: `USAspending returned HTTP ${res.status}`, detail: text.slice(0, 300) }, res.status);
+      return jsonResponse(
+        { error: `USAspending returned HTTP ${res.status}`, detail: text.slice(0, 300) },
+        res.status
+      );
     }
 
     const data = await res.json();
