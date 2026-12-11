@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CostBench 1102 — Micro-Level IGCE & Cross-Agency Benchmark</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182032;
+      --border: #243047;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --red: #f43f5e;
+      --red-dim: rgba(244, 63, 94, 0.15);
+      --mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Command Bar */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: #0d1320;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: grid; place-items: center;
+      font-family: var(--mono); font-weight: 800; font-size: 14px; color: #041019;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.02em; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 8px 13px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); color: #fff; }
+    .btn-primary { background: var(--accent); color: #05131f; border-color: var(--accent); }
+    .btn-primary:hover { background: #7dd3fc; color: #05131f; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-danger { color: var(--red); }
+    .btn-danger:hover { border-color: var(--red); background: var(--red-dim); }
+
+    main { max-width: 1380px; margin: 0 auto; padding: 20px 24px 60px; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+    .kpi-val { font-family: var(--mono); font-size: 24px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .tab {
+      background: none; border: none; color: var(--muted);
+      padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border-bottom: 2px solid transparent; transition: 0.15s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; flex-wrap: wrap; gap: 10px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+
+    .controls-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    input, select {
+      background: #0c111d; color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 10px; font-size: 13px; font-family: var(--sans);
+    }
+    input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); padding: 10px 8px; border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 10px 8px; border-bottom: 1px solid #1b2436; vertical-align: middle; }
+    .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* Percentile Whisker Bar */
+    .bench-cell { min-width: 240px; }
+    .whisker-wrap { position: relative; height: 22px; margin-top: 4px; }
+    .whisker-track {
+      position: absolute; top: 9px; left: 0; right: 0; height: 4px;
+      background: #233047; border-radius: 2px;
+    }
+    .whisker-iqr {
+      position: absolute; top: 7px; height: 8px;
+      background: rgba(56, 189, 248, 0.35); border: 1px solid var(--accent); border-radius: 3px;
+    }
+    .whisker-med {
+      position: absolute; top: 4px; width: 2px; height: 14px; background: #fff;
+    }
+    .whisker-dot {
+      position: absolute; top: 4px; width: 12px; height: 12px; border-radius: 50%;
+      transform: translateX(-50%); border: 2px solid #0b0f17;
+    }
+    .bench-meta { display: flex; justify-content: space-between; font-size: 11px; font-family: var(--mono); color: var(--muted); }
+
+    /* Badges & Alerts */
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; font-family: var(--mono);
+    }
+    .b-green { background: var(--green-dim); color: var(--green); }
+    .b-amber { background: var(--amber-dim); color: var(--amber); }
+    .b-red { background: var(--red-dim); color: var(--red); }
+    .b-muted { background: #1e293b; color: var(--muted); }
+
+    .alert-list { display: flex; flex-direction: column; gap: 8px; }
+    .alert-item {
+      padding: 10px 12px; border-radius: 8px; font-size: 13px;
+      border-left: 3px solid var(--amber); background: var(--amber-dim);
+    }
+    .alert-item.crit { border-left-color: var(--red); background: var(--red-dim); }
+    .alert-item.ok { border-left-color: var(--green); background: var(--green-dim); color: #a7f3d0; }
+
+    /* Narrative Box */
+    textarea.narrative {
+      width: 100%; min-height: 220px; background: #0c111d; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+      font-family: var(--sans); font-size: 13.5px; line-height: 1.6; resize: vertical;
+    }
+
+    .status-toast {
+      font-size: 12px; color: var(--accent); font-family: var(--mono);
+    }
+    a.ext { color: var(--accent); text-decoration: none; }
+    a.ext:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">CB</div>
+    <div>
+      <h1>CostBench 1102</h1>
+      <span>Micro-Level IGCE &amp; Cross-Agency Price Benchmark</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="statusToast" class="status-toast"></span>
+    <button class="btn" onclick="exportCSV()">Export IGCE (.csv)</button>
+    <button class="btn btn-primary" onclick="benchmarkAll()">Benchmark All LCATs</button>
+  </div>
+</header>
+
+<main>
+  <!-- Top KPI Strip -->
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Base Year Labor</div>
+      <div class="kpi-val" id="kpiBase">$0</div>
+      <div class="kpi-sub" id="kpiHours">0 total hrs</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">5-Year Lifecycle (Base + 4 OYs)</div>
+      <div class="kpi-val" id="kpiLifecycle">$0</div>
+      <div class="kpi-sub" id="kpiEscNote">Escalation: 3.0% / yr</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Blended Hourly Rate</div>
+      <div class="kpi-val" id="kpiBlended">$0.00</div>
+      <div class="kpi-sub" id="kpiBenchSummary">0 LCATs benchmarked</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Sanity Check Flags</div>
+      <div class="kpi-val" id="kpiFlags">0</div>
+      <div class="kpi-sub" id="kpiFlagSub">Automated mix &amp; rate checks</div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('igce', this)">1. Labor &amp; CALC+ Benchmark</button>
+    <button class="tab" onclick="switchTab('comps', this)">2. Cross-Agency Award Comps (USAspending)</button>
+    <button class="tab" onclick="switchTab('narrative', this)">3. Audit Narrative &amp; Escalation</button>
+  </div>
+
+  <!-- TAB 1: IGCE & GSA CALC+ -->
+  <section id="tab-igce" class="panel active">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Requirement Parameters</div>
+        <button class="btn btn-sm" onclick="addRow()">+ Add Labor Category</button>
+      </div>
+      <div class="controls-row">
+        <div class="field" style="flex: 2; min-width: 220px;">
+          <label>Requirement / Project Title</label>
+          <input id="reqTitle" type="text" value="Enterprise Cloud &amp; Cyber Support Services" oninput="recalc()" />
+        </div>
+        <div class="field">
+          <label>Annual Escalation (%)</label>
+          <input id="escRate" type="number" step="0.1" value="3.0" style="width: 110px;" oninput="recalc()" />
+        </div>
+        <div class="field">
+          <label>Option Years</label>
+          <select id="optYears" onchange="recalc()">
+            <option value="0">Base Only</option>
+            <option value="1">Base + 1 OY</option>
+            <option value="2">Base + 2 OYs</option>
+            <option value="3">Base + 3 OYs</option>
+            <option value="4" selected>Base + 4 OYs</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Base Year ODCs / Travel ($)</label>
+          <input id="odcBase" type="number" step="500" value="15000" style="width: 140px;" oninput="recalc()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">LCAT Rate Table &amp; Live GSA CALC+ Percentiles</div>
+        <span style="font-size: 12px; color: var(--muted);">Dot = Your IGCE Rate &nbsp;|&nbsp; Blue Band = Federal 25th–75th Percentile &nbsp;|&nbsp; White Tick = Median</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Labor Category (LCAT)</th>
+              <th>Tier</th>
+              <th style="width:95px;">Min Exp</th>
+              <th style="width:110px;">Hours</th>
+              <th style="width:115px;">IGCE Rate ($)</th>
+              <th class="num">Base Ext ($)</th>
+              <th>GSA CALC+ Market Band</th>
+              <th style="width:140px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="lcatBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Automated Sanity &amp; Realism Checks</div>
+      </div>
+      <div id="sanityBox" class="alert-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: USASPENDING CROSS-AGENCY COMPS -->
+  <section id="tab-comps" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Live Cross-Agency Contract Search (USAspending.gov)</div>
+      </div>
+      <div class="controls-row">
+        <div class="field" style="flex: 2; min-width: 220px;">
+          <label>Keyword / Product / Service</label>
+          <input id="usaKeyword" type="text" placeholder="e.g., cloud migration, ServiceNow, cybersecurity" value="cloud security" />
+        </div>
+        <div class="field">
+          <label>PSC Code (optional)</label>
+          <input id="usaPsc" type="text" placeholder="e.g., DA01, D399" style="width: 130px;" />
+        </div>
+        <div class="field">
+          <label>NAICS Code (optional)</label>
+          <input id="usaNaics" type="text" placeholder="e.g., 541512" style="width: 130px;" />
+        </div>
+        <div class="field">
+          <label>Lookback</label>
+          <select id="usaYears">
+            <option value="2">Last 2 Years</option>
+            <option value="3" selected>Last 3 Years</option>
+            <option value="5">Last 5 Years</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="fetchUsaSpending()">Fetch Comps</button>
+      </div>
+      <div id="usaSummary" style="margin-top: 14px; font-size: 13px; color: var(--muted);"></div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Awarding Agency</th>
+              <th>Vendor</th>
+              <th>Award ID</th>
+              <th class="num">Award Amount</th>
+              <th>Period</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody id="usaBody">
+            <tr><td colspan="6" style="color: var(--muted); text-align:center; padding: 24px;">Click <strong>Fetch Comps</strong> to pull comparable federal awards across agencies.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: NARRATIVE & ESCALATION -->
+  <section id="tab-narrative" class="panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Multi-Year Escalation Breakdown</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th class="num">Labor</th>
+              <th class="num">ODCs / Travel</th>
+              <th class="num">Period Total</th>
+            </tr>
+          </thead>
+          <tbody id="escBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Auto-Generated File Narrative (Acquisition Plan / PNM)</div>
+        <button class="btn btn-primary btn-sm" onclick="copyNarrative()">Copy Narrative</button>
+      </div>
+      <textarea id="narrativeBox" class="narrative" readonly></textarea>
+    </div>
+  </section>
+</main>
+
+<script>
+  const state = {
+    rows: [
+      { id: 1, lcat: "Cloud Architect", tier: "Senior/SME", minExp: 8, hours: 960, rate: 175, bench: null },
+      { id: 2, lcat: "Cybersecurity Engineer", tier: "Mid", minExp: 5, hours: 1920, rate: 142, bench: null },
+      { id: 3, lcat: "Systems Analyst", tier: "Junior/Mid", minExp: 3, hours: 1920, rate: 108, bench: null }
+    ],
+    usaComps: null,
+    nextId: 4
+  };
+
+  const fmt$ = (n) => "$" + Math.round(n).toLocaleString("en-US");
+  const fmtRate = (n) => "$" + Number(n).toFixed(2);
+
+  function switchTab(id, btn) {
+    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + id).classList.add("active");
+  }
+
+  function addRow() {
+    state.rows.push({
+      id: state.nextId++,
+      lcat: "Program Manager",
+      tier: "Senior/SME",
+      minExp: 7,
+      hours: 960,
+      rate: 155,
+      bench: null
+    });
+    renderRows();
+    recalc();
+  }
+
+  function removeRow(id) {
+    state.rows = state.rows.filter((r) => r.id !== id);
+    renderRows();
+    recalc();
+  }
+
+  function updateRow(id, field, val) {
+    const row = state.rows.find((r) => r.id === id);
+    if (!row) return;
+    row[field] = (field === "hours" || field === "rate" || field === "minExp") ? Number(val) : val;
+    recalc();
+    // Re-render whisker bar live if already benchmarked
+    if (field === "rate" && row.bench) renderRows();
+  }
+
+  function renderRows() {
+    const tbody = document.getElementById("lcatBody");
+    tbody.innerHTML = state.rows.map((r) => {
+      const ext = r.hours * r.rate;
+      return `
+        <tr>
+          <td><input type="text" value="${escapeHtml(r.lcat)}" style="width:100%; min-width:170px;" onchange="updateRow(${r.id}, 'lcat', this.value)" /></td>
+          <td>
+            <select onchange="updateRow(${r.id}, 'tier', this.value)">
+              <option ${r.tier === "Senior/SME" ? "selected" : ""}>Senior/SME</option>
+              <option ${r.tier === "Mid" ? "selected" : ""}>Mid</option>
+              <option ${r.tier === "Junior/Mid" ? "selected" : ""}>Junior/Mid</option>
+            </select>
+          </td>
+          <td><input type="number" min="0" max="25" value="${r.minExp}" style="width:75px;" onchange="updateRow(${r.id}, 'minExp', this.value)" /></td>
+          <td><input type="number" min="0" step="40" value="${r.hours}" style="width:90px;" oninput="updateRow(${r.id}, 'hours', this.value)" /></td>
+          <td><input type="number" min="0" step="1" value="${r.rate}" style="width:95px;" oninput="updateRow(${r.id}, 'rate', this.value)" /></td>
+          <td class="num">${fmt$(ext)}</td>
+          <td class="bench-cell">${renderBenchmarkCell(r)}</td>
+          <td>
+            <button class="btn btn-sm" onclick="benchmarkRow(${r.id})">Fetch</button>
+            <button class="btn btn-sm btn-danger" onclick="removeRow(${r.id})">&times;</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderBenchmarkCell(r) {
+    if (!r.bench) return `<span class="badge b-muted">Not fetched</span>`;
+    if (r.bench.loading) return `<span class="badge b-muted">Querying CALC+...</span>`;
+    if (r.bench.error) return `<span class="badge b-red" title="${escapeHtml(r.bench.error)}">API Error</span>`;
+    if (!r.bench.stats) return `<span class="badge b-amber">No CALC+ matches</span>`;
+
+    const s = r.bench.stats;
+    const span = Math.max(s.max - s.min, 1);
+    const pct = (v) => Math.max(0, Math.min(100, ((v - s.min) / span) * 100));
+    const delta = ((r.rate - s.median) / s.median) * 100;
+
+    let color = "var(--green)", badgeCls = "b-green";
+    if (r.rate > s.p75) { color = "var(--red)"; badgeCls = "b-red"; }
+    else if (r.rate > s.median) { color = "var(--amber)"; badgeCls = "b-amber"; }
+
+    const sign = delta >= 0 ? "+" : "";
+    return `
+      <div class="bench-meta">
+        <span>Med: <strong>${fmtRate(s.median)}</strong> (n=${r.bench.count})</span>
+        <span class="badge ${badgeCls}">${sign}${delta.toFixed(1)}%</span>
+      </div>
+      <div class="whisker-wrap" title="Min ${fmtRate(s.min)} | P25 ${fmtRate(s.p25)} | Med ${fmtRate(s.median)} | P75 ${fmtRate(s.p75)} | Max ${fmtRate(s.max)}">
+        <div class="whisker-track"></div>
+        <div class="whisker-iqr" style="left:${pct(s.p25)}%; width:${Math.max(pct(s.p75) - pct(s.p25), 2)}%;"></div>
+        <div class="whisker-med" style="left:${pct(s.median)}%;"></div>
+        <div class="whisker-dot" style="left:${pct(r.rate)}%; background:${color};"></div>
+      </div>
+      <div class="bench-meta">
+        <span>25th: ${fmtRate(s.p25)}</span>
+        <span>75th: ${fmtRate(s.p75)}</span>
+      </div>
+    `;
+  }
+
+  async function benchmarkRow(id) {
+    const row = state.rows.find((r) => r.id === id);
+    if (!row || !row.lcat.trim()) return;
+    row.bench = { loading: true };
+    renderRows();
+
+    try {
+      const qs = new URLSearchParams({ q: row.lcat.trim() });
+      if (row.minExp > 0) qs.set("min_exp", String(Math.max(0, row.minExp - 2)));
+      const res = await fetch(`/api/calc?${qs.toString()}`);
+      const data = await res.json();
+      if (!res.ok) {
+        row.bench = { error: data.error || `HTTP ${res.status}` };
+        toast(data.hint || data.error || "CALC+ lookup failed");
+      } else {
+        row.bench = data;
+      }
+    } catch (e) {
+      row.bench = { error: "Endpoint unreachable (deploy to Cloudflare Pages)" };
+      toast("Live fetch requires Cloudflare Pages (/api/calc)");
+    }
+    renderRows();
+    recalc();
+  }
+
+  async function benchmarkAll() {
+    toast("Fetching GSA CALC+ rates...");
+    for (const r of state.rows) {
+      await benchmarkRow(r.id);
+    }
+    toast("Benchmark sync complete.");
+  }
+
+  async function fetchUsaSpending() {
+    const keyword = document.getElementById("usaKeyword").value.trim();
+    const psc = document.getElementById("usaPsc").value.trim();
+    const naics = document.getElementById("usaNaics").value.trim();
+    const yearsBack = Number(document.getElementById("usaYears").value);
+    const tbody = document.getElementById("usaBody");
+    const summary = document.getElementById("usaSummary");
+
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--accent);">Querying USAspending.gov...</td></tr>`;
+
+    try {
+      const res = await fetch("/api/usaspending", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ keyword, psc, naics, yearsBack })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+      state.usaComps = { query: { keyword, psc, naics, yearsBack }, ...data };
+
+      if (!data.results.length) {
+        summary.textContent = "No matching federal contract awards found for those filters.";
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--muted);">No results. Try broadening your keyword or clearing PSC/NAICS.</td></tr>`;
+        return;
+      }
+
+      summary.innerHTML = `Found <strong>${data.count}</strong> comparable awards across federal agencies &nbsp;|&nbsp; Min: <strong>${fmt$(data.stats.min)}</strong> &nbsp;|&nbsp; Median: <strong>${fmt$(data.stats.median)}</strong> &nbsp;|&nbsp; Max: <strong>${fmt$(data.stats.max)}</strong>`;
+
+      tbody.innerHTML = data.results.map((r) => `
+        <tr>
+          <td>${escapeHtml(r.agency)}</td>
+          <td><strong>${escapeHtml(r.vendor)}</strong></td>
+          <td style="font-family:var(--mono); font-size:12px;">
+            ${r.url ? `<a class="ext" href="${r.url}" target="_blank" rel="noopener">${escapeHtml(r.awardId)}</a>` : escapeHtml(r.awardId)}
+          </td>
+          <td class="num">${fmt$(r.amount)}</td>
+          <td style="white-space:nowrap; font-family:var(--mono); font-size:12px;">${r.startDate} → ${r.endDate}</td>
+          <td style="color:var(--muted); max-width:340px;">${escapeHtml(r.description.slice(0, 140))}${r.description.length > 140 ? "…" : ""}</td>
+        </tr>
+      `).join("");
+
+      recalc();
+    } catch (err) {
+      summary.textContent = "";
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--red);">Error: ${escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  function recalc() {
+    const esc = (Number(document.getElementById("escRate").value) || 0) / 100;
+    const optYears = Number(document.getElementById("optYears").value) || 0;
+    const odcBase = Number(document.getElementById("odcBase").value) || 0;
+
+    let baseLabor = 0, totalHours = 0, seniorHours = 0, benchCount = 0;
+    const flags = [];
+
+    state.rows.forEach((r) => {
+      baseLabor += r.hours * r.rate;
+      totalHours += r.hours;
+      if (r.tier === "Senior/SME") seniorHours += r.hours;
+      if (r.bench && r.bench.stats) {
+        benchCount++;
+        if (r.rate > r.bench.stats.p75) {
+          flags.push({ crit: true, msg: `${r.lcat}: IGCE rate (${fmtRate(r.rate)}/hr) exceeds the GSA CALC+ 75th percentile (${fmtRate(r.bench.stats.p75)}/hr).` });
+        } else if (r.rate < r.bench.stats.p25) {
+          flags.push({ crit: false, msg: `${r.lcat}: IGCE rate (${fmtRate(r.rate)}/hr) is below the 25th percentile (${fmtRate(r.bench.stats.p25)}/hr)—verify realism risk.` });
+        }
+      }
+    });
+
+    // Mix & Escalation Sanity Checks
+    const seniorPct = totalHours ? (seniorHours / totalHours) * 100 : 0;
+    if (seniorPct > 45) {
+      flags.push({ crit: false, msg: `Top-heavy labor mix: Senior/SME roles account for ${seniorPct.toFixed(0)}% of total hours (>45% threshold).` });
+    }
+    if (optYears > 0 && esc === 0) {
+      flags.push({ crit: true, msg: `Missing option-year escalation: 0% escalation applied across ${optYears} option year(s).` });
+    } else if (esc > 0.045) {
+      flags.push({ crit: false, msg: `High escalation rate: ${(esc * 100).toFixed(1)}% exceeds typical federal BLS ECI norms (2.5%–4.0%).` });
+    }
+    if (baseLabor > 0 && odcBase / baseLabor > 0.15) {
+      flags.push({ crit: false, msg: `Elevated ODC ratio: ODCs/Travel represent ${((odcBase / baseLabor) * 100).toFixed(1)}% of base labor.` });
+    }
+
+    // Multi-year escalation table
+    let lifecycle = 0;
+    let escHtml = "";
+    for (let y = 0; y <= optYears; y++) {
+      const factor = Math.pow(1 + esc, y);
+      const yrLabor = baseLabor * factor;
+      const yrOdc = odcBase * factor;
+      const yrTotal = yrLabor + yrOdc;
+      lifecycle += yrTotal;
+      escHtml += `
+        <tr>
+          <td><strong>${y === 0 ? "Base Year" : "Option Year " + y}</strong></td>
+          <td class="num">${fmt$(yrLabor)}</td>
+          <td class="num">${fmt$(yrOdc)}</td>
+          <td class="num"><strong>${fmt$(yrTotal)}</strong></td>
+        </tr>
+      `;
+    }
+    escHtml += `
+      <tr style="background:#182032;">
+        <td><strong>Total Lifecycle</strong></td>
+        <td class="num"></td>
+        <td class="num"></td>
+        <td class="num" style="color:var(--accent);"><strong>${fmt$(lifecycle)}</strong></td>
+      </tr>
+    `;
+    document.getElementById("escBody").innerHTML = escHtml;
+
+    // Update KPIs
+    document.getElementById("kpiBase").textContent = fmt$(baseLabor + odcBase);
+    document.getElementById("kpiHours").textContent = `${totalHours.toLocaleString()} labor hrs (+ ${fmt$(odcBase)} ODC)`;
+    document.getElementById("kpiLifecycle").textContent = fmt$(lifecycle);
+    document.getElementById("kpiEscNote").textContent = `Escalation: ${(esc * 100).toFixed(1)}% / yr across ${optYears + 1} yr(s)`;
+    document.getElementById("kpiBlended").textContent = totalHours ? fmtRate(baseLabor / totalHours) : "$0.00";
+    document.getElementById("kpiBenchSummary").textContent = `${benchCount} of ${state.rows.length} LCATs benchmarked`;
+    document.getElementById("kpiFlags").textContent = flags.length;
+    document.getElementById("kpiFlags").style.color = flags.some((f) => f.crit) ? "var(--red)" : flags.length ? "var(--amber)" : "var(--green)";
+
+    // Render Sanity Alerts
+    const sanityBox = document.getElementById("sanityBox");
+    if (!flags.length) {
+      sanityBox.innerHTML = `<div class="alert-item ok">No anomalies detected across labor mix, escalation, or benchmarked rates.</div>`;
+    } else {
+      sanityBox.innerHTML = flags.map((f) => `<div class="alert-item ${f.crit ? "crit" : ""}">${escapeHtml(f.msg)}</div>`).join("");
+    }
+
+    buildNarrative(baseLabor, odcBase, lifecycle, esc, optYears);
+  }
+
+  function buildNarrative(baseLabor, odcBase, lifecycle, esc, optYears) {
+    const title = document.getElementById("reqTitle").value.trim() || "this requirement";
+    const today = new Date().toISOString().slice(0, 10);
+    let lines = [
+      `INDEPENDENT GOVERNMENT COST ESTIMATE (IGCE) & PRICE BENCHMARK SUMMARY`,
+      `Requirement: ${title} | Benchmark Date: ${today}`,
+      ``,
+      `The estimated Base Year value is ${fmt$(baseLabor + odcBase)} (${fmt$(baseLabor)} labor plus ${fmt$(odcBase)} ODCs/Travel), with a total ${optYears + 1}-year lifecycle estimate of ${fmt$(lifecycle)} applying an annual escalation factor of ${(esc * 100).toFixed(1)}%.`,
+      ``
+    ];
+
+    const benchRows = state.rows.filter((r) => r.bench && r.bench.stats);
+    if (benchRows.length) {
+      lines.push(`GSA CALC+ Labor Rate Benchmarking:`);
+      benchRows.forEach((r) => {
+        const s = r.bench.stats;
+        const diff = (((r.rate - s.median) / s.median) * 100).toFixed(1);
+        const dir = Number(diff) >= 0 ? `${diff}% above` : `${Math.abs(diff)}% below`;
+        lines.push(`- ${r.lcat}: Estimated at ${fmtRate(r.rate)}/hr (${r.hours.toLocaleString()} hrs), benchmarked against ${r.bench.count} active GSA MAS labor rates (median: ${fmtRate(s.median)}/hr; 25th–75th percentile: ${fmtRate(s.p25)}–${fmtRate(s.p75)}/hr), placing the IGCE ${dir} the federal median.`);
+      });
+      lines.push(``);
+    }
+
+    if (state.usaComps && state.usaComps.stats) {
+      const u = state.usaComps;
+      lines.push(`Cross-Agency Contract Comparables (USAspending.gov):`);
+      lines.push(`- A review of ${u.count} comparable federal contract awards over the past ${u.query.yearsBack} years (filter: "${u.query.keyword || u.query.psc || u.query.naics}") across civilian and defense agencies yielded award values ranging from ${fmt$(u.stats.min)} to ${fmt$(u.stats.max)}, with a cross-agency median of ${fmt$(u.stats.median)}.`);
+    }
+
+    document.getElementById("narrativeBox").value = lines.join("\n");
+  }
+
+  function copyNarrative() {
+    const box = document.getElementById("narrativeBox");
+    box.select();
+    navigator.clipboard.writeText(box.value);
+    toast("Narrative copied to clipboard.");
+  }
+
+  function exportCSV() {
+    const headers = ["LCAT", "Tier", "Min_Exp", "Hours", "IGCE_Rate", "Base_Ext", "CALC_Count", "CALC_P25", "CALC_Median", "CALC_P75"];
+    const rows = state.rows.map((r) => [
+      `"${r.lcat.replace(/"/g, '""')}"`,
+      r.tier, r.minExp, r.hours, r.rate, (r.hours * r.rate).toFixed(2),
+      r.bench?.count ?? "", r.bench?.stats?.p25 ?? "", r.bench?.stats?.median ?? "", r.bench?.stats?.p75 ?? ""
+    ].join(","));
+    const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `costbench-igce-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("statusToast");
+    el.textContent = msg;
+    setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 4000);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  renderRows();
+  recalc();
+</script>
+</body>
+</html>
